@@ -3,3 +3,4 @@ try.py
 data.json
 Expenses.json
 .vscode/
+__pycache__/
