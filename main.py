@@ -15,6 +15,12 @@ import json
 # This is a variable where all the expenses will be stored in a list of dictionaries.
 expenses = []
 
+try:
+    with open("Expenses.json", "r") as f:
+        expenses = json.load(f)
+except FileNotFoundError:
+    expenses = []
+    print("Starting with an empty expense list.")
 
 # This user-defined function will ask user input of amount, category, and its description. This block returns expenses in dictionary form
 def add_expense():
@@ -190,12 +196,3 @@ while True:
     
     else:
         print("Invalid choice! Please enter a number between 1 and 5.")
-print(expenses)
-while True:
-    try:
-        with open("Expenses.json", "r") as f:
-            expenses = json.load(f)
-
-    except FileNotFoundError:
-        expenses = []
-        print("Starting with an empty expense list.")
