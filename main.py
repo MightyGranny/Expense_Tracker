@@ -9,6 +9,8 @@
 160 --> Main Loop of the Expense Tracker
 """
 import json
+import datetime
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 
@@ -39,6 +41,7 @@ def add_expense():
                 expense["amount"] = amount 
                 expense["category"] = category
                 expense["description"] = description
+                expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%H:%M:%S, %Y-%m-%d")
                 break
 
             except ValueError:
@@ -91,7 +94,8 @@ def display_expenses(expenses):
         print(f"Amount: ₹{expend['amount']}")
         print(f"Category: {expend['category']}")
         print(f"Description: {expend['description']}")
-
+        print(f"Created At: {expend.get('timestamp', 'Unknown')}")
+        print(f"Updated At: {expend.get('updated_at', 'Not Updated')}")
 
     print("-------------------------------------------------------------------------------")
     print("Your total expence is: ₹", total_expense(expenses), "\n")
@@ -126,6 +130,7 @@ def edit_expense(expenses):
                         break
                     expenses[choice - 1]["category"] = input("What is the category of your Expence: ")
                     expenses[choice - 1]["description"] = input("Why this expense is commited: ")
+                    expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%H:%M:%S, %Y-%m-%d")
                     return True
             break
                                     
