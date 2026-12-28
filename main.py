@@ -41,7 +41,7 @@ def add_expense():
                 expense["amount"] = amount 
                 expense["category"] = category
                 expense["description"] = description
-                expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%H:%M:%S, %Y-%m-%d")
+                expense["timestamp"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
                 break
 
             except ValueError:
@@ -130,7 +130,7 @@ def edit_expense(expenses):
                         break
                     expenses[choice - 1]["category"] = input("What is the category of your Expence: ")
                     expenses[choice - 1]["description"] = input("Why this expense is commited: ")
-                    expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%H:%M:%S, %Y-%m-%d")
+                    expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
                     return True
             break
                                     
