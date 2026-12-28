@@ -164,6 +164,11 @@ def delete_expense(expenses):
         else:
             print("Invalid Input! Please enter y/n.")
 
+# This function saves the expenses to a JSON file.
+def save_expenses(expenses):
+    with open("Expenses.json", "w") as f:
+        json.dump(expenses, f, indent=4)
+    print("Expenses saved to Expenses.json successfully!")
 
 """Main Loop of the Expense Tracker"""
 
@@ -179,17 +184,22 @@ while True:
     if choice == "1":
         expense = add_expense()
         expenses.append(expense)
+        save_expenses(expenses)
         print("Expense added successfully!")
     
     elif choice == "2":
         display_expenses(expenses)    
     
     elif choice == "3":
-        edit_expense(expenses)
-    
+        if edit_expense(expenses):
+            save_expenses(expenses)
+        else:
+            print("No changes made to the expenses.")
     elif choice == "4":
-        delete_expense(expenses)
-    
+        if delete_expense(expenses):
+            save_expenses(expenses)
+        else:
+            print("No changes made to the expenses.")
     elif choice == "5":
         print("Exiting the Expense Tracker. Goodbye!")
         break
