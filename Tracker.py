@@ -37,6 +37,10 @@ def add_expense():
 def total_expense(expenses_list):
     return sum(expense["amount"] for expense in expenses_list)
 
+def average_expense(expenses_list):
+    if not expenses_list:
+        return 0
+    return total_expense(expenses_list) / len(expenses_list)
 def edit_expense(expenses_list, index, new_amount=None, new_category=None, new_description=None):
     if 0 <= index < len(expenses_list):
         if new_amount is not None:
