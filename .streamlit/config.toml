@@ -1,0 +1,7 @@
+[theme]
+base = "dark"
+primaryColor = "#10B981"
+backgroundColor = "#0B0F19"
+secondaryBackgroundColor = "#1F2937"
+textColor = "#F8FAFC"
+font = "Roboto Mono"

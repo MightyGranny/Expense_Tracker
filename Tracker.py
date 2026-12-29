@@ -50,7 +50,7 @@ def total_category_expense(expenses):
     for expend in expenses:
 
         # This here seperates the categories of Category of expense and amount of expense.
-        category = expend["category"]
+        category = expend["category"]   
         amount = expend["amount"]
         # This calculates the total expense for each category.
         if category in category_total:
@@ -64,13 +64,13 @@ def total_category_expense(expenses):
     return category_total
 
 # This user-defined function calculates the total amount of expense according to the amount you have entered.
-def total_expense(expenses):
-    total = 0
+# def total_expense(expenses):
+#     total = 0
 
-    for expend in expenses:
-        total += expend["amount"]
+#     for expend in expenses:
+#         total += expend["amount"]
 
-    return total
+#     return total
 
 
 
