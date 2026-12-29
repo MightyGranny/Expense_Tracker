@@ -41,18 +41,6 @@ def average_expense(expenses_list):
     if not expenses_list:
         return 0
     return total_expense(expenses_list) / len(expenses_list)
-def edit_expense(expenses_list, index, new_amount=None, new_category=None, new_description=None):
-    if 0 <= index < len(expenses_list):
-        if new_amount is not None:
-            expenses_list[index]["amount"] = new_amount
-        if new_category is not None:
-            expenses_list[index]["category"] = new_category
-        if new_description is not None:
-            expenses_list[index]["description"] = new_description
-        expenses_list[index]["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
-        save_expenses(expenses_list)
-        return True
-    return False
 
 def total_category_expense(expenses):
 
@@ -86,60 +74,25 @@ def total_expense(expenses):
 
 
 # This function displays the expenses for your convinience. In a proper manner, with every expense with its amount, category, and description.
-def display_expenses(expenses):
-    print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~EXPENCE TRACKER~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
 
-    for index, expend in enumerate(expenses):
 
-        print(f"\nExpense {index + 1}")
-        print(f"Amount: ₹{expend['amount']}")
-        print(f"Category: {expend['category']}")
-        print(f"Description: {expend['description']}")
-        print(f"Created At: {expend.get('timestamp', 'Unknown')}")
-        print(f"Updated At: {expend.get('updated_at', 'Not Updated')}")
-
-    print("-------------------------------------------------------------------------------")
-    print("Your total expence is: ₹", total_expense(expenses), "\n")
-    print(total_category_expense(expenses))
 
 
 #This function asks user whether he/she wants to edit an expense or not.
-def edit_expense(expenses):
-    while True:
-        ask_for_edit = input("Do you want to edit an expense (enter y for yes/n for no): ").lower()
-        if ask_for_edit == "y":
-            while True:
-                try:
-                    choice = int(input("Enter expense number to edit (or enter 0 to do nothing): "))
-                except ValueError:
-                    print("Invalid Input!")
-                    continue
 
-                if choice <= 0:
-                    print("Nothing to edit")
-                    return False
-                elif choice > len(expenses):
-                    print("Enter correct expense")
-                    continue
-                else:
-                    while True:
-                        try:
-                            expenses[choice - 1]["amount"] = float(input("\nEnter new amount of your Expence: "))
-                        except ValueError:
-                            print("Invalid Input!")
-                            continue
-                        break
-                    expenses[choice - 1]["category"] = input("What is the category of your Expence: ")
-                    expenses[choice - 1]["description"] = input("Why this expense is commited: ")
-                    expenses[choice - 1]["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
-                    return True
-            break
-                                    
-        elif ask_for_edit == "n":
-            print("You don't want to edit an expense")
-            return False
-        else:
-            print("Invalid Input! Please enter y/n.")
+def edit_expense(expenses, edit_index, new_amount=None, new_category=None, new_description=None):
+    if not 0 <= edit_index < len(expenses):
+        return False
+    if new_amount is not None:
+        expenses[edit_index]["amount"] = new_amount
+    if new_category is not None:
+        expenses[edit_index]["category"] = new_category
+    if new_description is not None:
+        expenses[edit_index]["description"] = new_description
+    expenses[edit_index]["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
+    save_expenses(expenses)
+    return True
+
 
 
 # This function asks user whether he/she wants to delete an expense or not.
