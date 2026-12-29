@@ -72,12 +72,8 @@ def total_category_expense(expenses):
         else:
             # print(f"{category} is not in dictionary")
             category_total[category] = amount
-    result = ""
 
-    for category, total in category_total.items():
-        result += f"{category} : {total}\n"
-
-    return result
+    return category_total
 
 # This user-defined function calculates the total amount of expense according to the amount you have entered.
 def total_expense(expenses):
