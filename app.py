@@ -1,4 +1,4 @@
-from Tracker import load_expenses, save_expenses, total_expense, average_expense, total_category_expense 
+from Tracker import load_expenses, save_expenses, total_expense, average_expense, total_category_expense, delete_expense
 import streamlit as st
 import datetime
 import pandas as pd
@@ -12,14 +12,46 @@ st.title("Expense Tracker")
 st.write("Welcome to the Expense Tracker!")
 
 
-# This user-defined function creates a form for the user to input their expense details.
+# This is section to Add an Expense
 
+st.subheader("Add an expense")
 with st.form("expense_form"):
         amount = st.number_input("Enter amount:", placeholder="Enter correct amount")
-        category = st.selectbox("Which category will you like to choose?" ,("Food", "Travel", "College", "Friends", "Self", "Personal"), index=None, placeholder="Select category...")
+        category = st.selectbox("Which category will you like to choose?", ("Food", "Travel", "College", "Friends", "Self", "Personal"), index=None, placeholder="Select category...")
         description = st.text_input("Enter description: ")
         submitted = st.form_submit_button("Add Expense")
 
+
+# This adds the expenses
+
+if submitted:
+    if amount > 0 and category and description:
+        expense = {"amount": amount, "category": category, "description": description,"timestamp": datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")}
+        expenses.append(expense)
+        save_expenses(expenses)
+        st.success("Expense added successfully!")
+    else:
+        st.error("Please fill all fields correctly.")
+
+
+# This is section to delete an Expense
+
+st.subheader("Delete a expense")
+with st.form("Deletion from"):
+    st.write("If you want to Delete an Expense, here is the option:")
+    delete = st.selectbox("Select Expense to delete:", index=None, options=range(1, len(expenses)+1), placeholder="Select an Index")
+    submit = st.form_submit_button("Delete Expense")
+
+
+# This deletes an expense
+
+if submit:
+    if delete != None:
+        delete_expense(delete, expenses)
+        st.success("Expense successfully deleted!")
+        save_expenses(expenses)
+    else:
+        st.error("Please fill all fields correctly.")
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 
@@ -41,16 +73,6 @@ col2.metric("Total Transactions", f"{len(expenses)}")
 col3.metric("Average Expense", f"₹{average_expense(expenses)}")
 
 
-# This submits the expenses
-
-if submitted:
-    if amount > 0 and category and description:
-        expense = {"amount": amount, "category": category, "description": description,"timestamp": datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")}
-        expenses.append(expense)
-        save_expenses(expenses)
-        st.success("Expense added successfully!")
-    else:
-        st.error("Please fill all fields correctly.")
 
 
 # This user-defined function creates a bar chart to visualize the total expenses by category.

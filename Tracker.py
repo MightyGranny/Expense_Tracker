@@ -143,32 +143,15 @@ def edit_expense(expenses):
 
 
 # This function asks user whether he/she wants to delete an expense or not.
-def delete_expense(expenses):
-    while True:
-        ask_for_delete = input("Do you want to delete an expense (Please enter y for yes/n for no): ").lower()
-
-        if ask_for_delete == "y":
-            try:
-                delete = int(input('\nEnter the expense number you want to delete (or enter 0 to do nothing): '))
-            except ValueError:
-                print("Invalid Input!")
-                continue  
-            if delete <= 0:
-                print("Nothing to delete.")
-                return False
-            elif delete > len(expenses):
-                print("Enter correct expense number.")
-                continue
-            else:
-                expenses.pop(delete-1)
-                print(f"Expense {delete} deleted Successfully!")                
-                return True
+def delete_expense(delete, expenses):
+    if delete > len(expenses):
+        print("Enter correct expense number.")
+    else:
+        expenses.pop(delete-1)
+        print(f"Expense {delete} deleted Successfully!")                
+        return True
             
-        elif ask_for_delete == "n":
-            print("You don't want to delete an expense.\n")
-            return False
-        else:
-            print("Invalid Input! Please enter y/n.")
+        
 
 # This function saves the expenses to a JSON file.
 def save_expenses(expenses):
