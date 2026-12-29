@@ -94,23 +94,33 @@ if submitted:
 
 
 # This is section to delete an Expense
-
+if st.session_state.get("reset_delete_form", False):
+    st.session_state.delete_index = None
+    st.session_state.reset_delete_form = False
 st.subheader("Delete a expense")
 with st.form("Deletion from"):
     st.write("If you want to Delete an Expense, here is the option:")
-    delete = st.selectbox("Select Expense to delete:", index=None, options=range(1, len(expenses)+1), placeholder="Select an Index")
+    delete = st.selectbox(
+                            "Select Expense to delete:",
+                            options=range(1, len(expenses) + 1),
+                            index=None,
+                            placeholder="Select an Index",
+                            key="delete_index"
+                                )
     submit = st.form_submit_button("Delete Expense")
 
 
 # This deletes an expense
 
 if submit:
-    if delete != None:
+    if delete is not None:
         delete_expense(delete, expenses)
-        st.success("Expense successfully deleted!")
         save_expenses(expenses)
+
+        st.session_state.reset_delete_form = True
+        st.rerun()
     else:
-        st.error("Please fill all fields correctly.")
+        st.error("Please select an expense.")
 
 
 
