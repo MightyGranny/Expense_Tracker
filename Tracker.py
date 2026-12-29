@@ -73,10 +73,6 @@ def total_expense(expenses):
     return total
 
 
-# This function displays the expenses for your convinience. In a proper manner, with every expense with its amount, category, and description.
-
-
-
 
 #This function asks user whether he/she wants to edit an expense or not.
 
