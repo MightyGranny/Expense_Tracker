@@ -63,15 +63,6 @@ def total_category_expense(expenses):
 
     return category_total
 
-# This user-defined function calculates the total amount of expense according to the amount you have entered.
-# def total_expense(expenses):
-#     total = 0
-
-#     for expend in expenses:
-#         total += expend["amount"]
-
-#     return total
-
 
 
 #This function asks user whether he/she wants to edit an expense or not.

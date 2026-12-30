@@ -219,7 +219,7 @@ st.subheader("Expense Table")
 display_expenses = pd.DataFrame(expenses)
 display_expenses = display_expenses.fillna("—")
 categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
-selected_category = st.multiselect("Choose to Filter", categories)
+selected_category = st.multiselect("Choose category to filter", categories)
 if selected_category:
     filtered_expenses = display_expenses[
         display_expenses["category"].isin(selected_expense)
@@ -227,7 +227,11 @@ if selected_category:
 else:
     filtered_expenses = display_expenses
 
-timestamp = []
+st.text_input("Enter description to search:", placeholder="This is case-sensitive")
+description_in_data = expenses["description"]
+
+# time=  expenses("timestamp")
+# timestamp = st.multiselect("Choose Time to filter", time)
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 st.dataframe(
