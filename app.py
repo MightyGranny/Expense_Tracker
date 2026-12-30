@@ -77,7 +77,7 @@ with st.container(border=True):
             key="expense_category")
         description = st.text_input(
             "Enter description:",
-            placeholder="Please enter description for future",
+            placeholder="Please enter description that you will understand",
             key="expense_description")
         submitted = st.form_submit_button("Add Expense")
 
@@ -206,7 +206,6 @@ if edit_index is not None:
         else:
             st.error("Please fill all fields correctly.")
 
-
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 column_config = {
     "amount": st.column_config.NumberColumn("amount", format="₹%.2f",
@@ -216,13 +215,23 @@ column_config = {
     "timestamp": st.column_config.Column("timestamp", width="medium"),
     "updated_at": st.column_config.Column("updated_at", width="medium")
 }
-
+st.subheader("Expense Table")
 display_expenses = pd.DataFrame(expenses)
 display_expenses = display_expenses.fillna("—")
+categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
+selected_category = st.multiselect("Choose to Filter", categories)
+if selected_category:
+    filtered_expenses = display_expenses[
+        display_expenses["category"].isin(selected_expense)
+    ]
+else:
+    filtered_expenses = display_expenses
+
+timestamp = []
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 st.dataframe(
-    display_expenses,
+    filtered_expenses,
     column_config=column_config,
     use_container_width=True,
     hide_index=True
