@@ -19,6 +19,9 @@ col1, col2 = st.columns([3, 1])
 with col1:
     st.title("💰 Expense Tracker")
     st.caption("Your personal finance dashboard")
+    if "notification" in st.session_state:
+        st.toast(st.session_state.notification)
+        del st.session_state.notification
 
 with col2:
     st.write("")
@@ -86,7 +89,7 @@ if submitted:
         expense = {"amount": amount, "category": category, "description": description,"timestamp": datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")}
         expenses.append(expense)
         save_expenses(expenses)
-        st.success("Expense added successfully!")
+        st.session_state.notification = "Expense added successfully!"
         st.session_state.reset_add_form = True
         st.rerun()
     else:
@@ -101,24 +104,55 @@ st.subheader("Delete a expense")
 with st.form("Deletion from"):
     st.write("If you want to Delete an Expense, here is the option:")
     delete = st.selectbox(
-                            "Select Expense to delete:",
-                            options=range(1, len(expenses) + 1),
-                            index=None,
-                            placeholder="Select an Index",
-                            key="delete_index"
-                                )
+                "Select Expense to delete:",
+                options=range(1, len(expenses) + 1),
+                index=None,
+                format_func=lambda i: (
+                            f"{expenses[i-1]['category']} -- "
+                            f"{expenses[i-1]['description'].strip()} -- "
+                            f"₹{expenses[i-1]['amount']:.2f}"
+                                ),
+                placeholder="Select an Index",
+                key="delete_index"
+                    )
     submit = st.form_submit_button("Delete Expense")
+    @st.dialog("Confirm Deletion")
+    def confirm_deletion(delete):
+
+        selected_expense = expenses[delete - 1]
+
+        st.warning("Are you sure you want to delete this expense?")
+
+        st.write(f"**Category:** {selected_expense['category']}")
+        st.write(f"**Description:** {selected_expense['description']}")
+        st.write(f"**Amount:** ₹{selected_expense['amount']:.2f}")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            if st.button("Cancel", width="stretch"):
+                st.rerun()
+
+        with col2:
+            if st.button(
+                "Confirm Delete",
+                type="primary",
+                width="stretch"
+            ):
+                delete_expense(delete, expenses)
+                save_expenses(expenses)
+
+                st.session_state.notification = "Expense deleted successfully!"
+                st.session_state.reset_delete_form = True
+
+                st.rerun()
 
 
 # This deletes an expense
 
 if submit:
     if delete is not None:
-        delete_expense(delete, expenses)
-        save_expenses(expenses)
-
-        st.session_state.reset_delete_form = True
-        st.rerun()
+        confirm_deletion(delete)
     else:
         st.error("Please select an expense.")
 
@@ -133,9 +167,15 @@ st.subheader("Edit an Expense")
 edit_index = st.selectbox(
     "Select Expense to Edit:",
     options=range(1, len(expenses) + 1),
+    format_func=lambda i: (
+                f"{expenses[i-1]['category']} -- "
+                f"{expenses[i-1]['description'].strip()} -- "
+                f"₹{expenses[i-1]['amount']:.2f}"
+                    ),
     index=None,
-    placeholder="Select an Index",
-    key="edit_index")
+    placeholder="Select an Expense",
+    key="edit_index"
+    )
 categories = ("Food", "Travel", "College", "Friends", "Self", "Personal",  "फालतू")
 if edit_index is not None:
     with st.form("Edit form"):
@@ -160,6 +200,7 @@ if edit_index is not None:
 
             save_expenses(expenses)
 
+            st.session_state.notification = "Expense updated successfully!"
             st.session_state.reset_edit_form = True
             st.rerun()
         else:
