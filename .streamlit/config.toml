@@ -1,7 +1,7 @@
 [theme]
 base = "dark"
-primaryColor = "#10B981"
-backgroundColor = "#0B0F19"
-secondaryBackgroundColor = "#1F2937"
-textColor = "#F8FAFC"
-font = "Roboto Mono"
+primaryColor = "#2cf719"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "rgb(23, 23, 23)"
+textColor = "rgb(255, 255, 255)"
+font = "Inter"

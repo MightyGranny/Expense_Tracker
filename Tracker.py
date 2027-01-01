@@ -67,7 +67,7 @@ def total_category_expense(expenses):
 
 #This function asks user whether he/she wants to edit an expense or not.
 
-def edit_expense(expenses, edit_index, new_amount=None, new_category=None, new_description=None):
+def edit_expense(expenses, edit_index, new_amount=None, new_category=None, new_description=None, new_timestamp=None):
     if not 0 <= edit_index < len(expenses):
         return False
     if new_amount is not None:
@@ -76,6 +76,8 @@ def edit_expense(expenses, edit_index, new_amount=None, new_category=None, new_d
         expenses[edit_index]["category"] = new_category
     if new_description is not None:
         expenses[edit_index]["description"] = new_description
+    if new_timestamp is not None:
+        expenses[edit_index]["timestamp"] = new_timestamp
     expenses[edit_index]["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d, %H:%M:%S")
     save_expenses(expenses)
     return True

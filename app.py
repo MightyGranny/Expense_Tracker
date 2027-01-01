@@ -2,6 +2,7 @@ from Tracker import load_expenses, save_expenses, total_expense, average_expense
 import streamlit as st
 import datetime
 import pandas as pd
+import plotly.express as px
 
 st.set_page_config(
     page_title="Expense Tracker",
@@ -71,7 +72,7 @@ with st.container(border=True):
         amount = st.session_state.expense_amount
         category = st.selectbox(
             "Which category will you like to choose?",
-            ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू"),
+            ("Food and Drinks", "Travel", "College", "Friends", "Health", "Fitness", "Entertainment", "Self", "Personal", "फालतू"),
             index=None,
             placeholder="Select category...",
             key="expense_category")
@@ -176,7 +177,7 @@ edit_index = st.selectbox(
     placeholder="Select an Expense",
     key="edit_index"
     )
-categories = ("Food", "Travel", "College", "Friends", "Self", "Personal",  "फालतू")
+categories = ("Food and Drinks", "Travel", "College", "Friends", "Health", "Fitness", "Entertainment", "Self", "Personal",  "फालतू")
 if edit_index is not None:
     with st.form("Edit form"):
         st.write("If you want to Edit an Expense, here is the option:")
@@ -184,19 +185,22 @@ if edit_index is not None:
         amount = st.number_input("Amount",value=float(selected_expense["amount"]))
         category = st.selectbox("Which category would you like to choose?", options=categories, index=categories.index(selected_expense["category"]))
         description = st.text_input("Enter description:", placeholder="Please enter description for future", value=selected_expense["description"])
+        timestamp = st.date_input("Select Date", value=datetime.datetime.strptime(selected_expense["timestamp"], "%Y-%m-%d, %H:%M:%S").date())
         sub = st.form_submit_button("Edit Expense")
+
 
 # This updates an expense
 
     if sub:
         if amount > 0 and category and description.strip():
             edit_expense(
-                            expenses,
-                            edit_index - 1,
-                            amount,
-                            category,
-                            description.strip()
-                            )
+                        expenses,
+                        edit_index - 1,
+                        amount,
+                        category,
+                        description.strip(),
+                        timestamp.strftime("%Y-%m-%d, %H:%M:%S")
+                    )
 
             save_expenses(expenses)
 
@@ -245,7 +249,7 @@ with st.container(border=True):
                 errors="coerce"
                     )
         display_expenses = display_expenses.fillna("—")
-        categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
+        categories = ("Food and Drinks", "Travel", "College", "Friends", "Health", "Fitness", "Entertainment", "Self", "Personal", "फालतू")
         selected_category = st.multiselect("Choose category to filter", categories, key="selected_category")
         if selected_category:
             filtered_expenses = display_expenses[
@@ -328,17 +332,32 @@ with c1:
     with st.container(border=True):
         monthly_total_expenses = filtered_expenses.groupby(filtered_expenses["timestamp"].dt.to_period("M"))["amount"].sum().reset_index()
         monthly_total_expenses["timestamp"] = (monthly_total_expenses["timestamp"].astype(str))
-
-        st.line_chart(monthly_total_expenses, x="timestamp", y="amount", use_container_width=True)
-
+        monthly_total_expenses = monthly_total_expenses.rename(
+                                    columns={
+                                        "timestamp": "Month",
+                                        "amount": "Total Spending (₹)"
+                                }
+                            )
+        if not monthly_total_expenses.empty:
+            st.line_chart(monthly_total_expenses, x="Month", y="Total Spending (₹)", use_container_width=True)
+        else:
+            st.info("No data available for the selected filters to display the monthly spending trend.")
 with c2:
     with st.container(border=True):
         st.subheader("📅 Daily Spending Trend")
     with st.container(border=True):
         daily_total_expenses = filtered_expenses.groupby(filtered_expenses["timestamp"].dt.to_period("D"))["amount"].sum().reset_index()
         daily_total_expenses["timestamp"] = (daily_total_expenses["timestamp"].astype(str))
-
-        st.bar_chart(daily_total_expenses, x="timestamp", y="amount", use_container_width=True, width="content")
+        daily_total_expenses = daily_total_expenses.rename(
+                                    columns={
+                                        "timestamp": "Day",
+                                        "amount": "Total Spending (₹)"
+                                    }
+                                )
+        if not daily_total_expenses.empty:
+            st.bar_chart(daily_total_expenses, x="Day", y="Total Spending (₹)", use_container_width=True, width="content")
+        else:
+            st.info("No data available to display the daily spending trend.")
 
 
 with st.container(border=True):
@@ -375,6 +394,32 @@ category_df = pd.DataFrame(
     category_totals.items(),
     columns=["Category", "Amount"]
 )
-st.subheader("📊 Spending by Category")
 
-st.bar_chart(total_category_expense(expenses))
+
+category_distribution = filtered_expenses.groupby(
+    "category"
+)["amount"].sum().reset_index()
+
+fig = px.pie(
+    category_distribution,
+    names="category",
+    values="amount",
+    title="Spending Distribution by Category",
+    hole=0.4
+)
+
+fig.update_traces(
+    textinfo="percent+label",
+    textposition="inside",
+    hovertemplate="<b>%{label}</b><br>Amount: ₹%{value:.2f}<br>Share: %{percent}<extra></extra>"
+)
+
+
+with st.container(border=True):
+    st.subheader("📊 Spending by Category")
+    st.caption("This pie chart shows the distribution of your spending across different categories based on the filtered expenses.")
+    with st.container(border=True):
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
