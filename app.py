@@ -199,7 +199,7 @@ if edit_index is not None:
                         amount,
                         category,
                         description.strip(),
-                        timestamp.strftime("%Y-%m-%d, %H:%M:%S")
+                        datetime.datetime.combine(timestamp, datetime.datetime.now().time()).strftime("%Y-%m-%d, %H:%M:%S")
                     )
 
             save_expenses(expenses)
@@ -223,6 +223,7 @@ column_config = {
 
 
 st.subheader("Expense Table")
+
 
 def reset_filters():
     st.session_state.selected_category = []
@@ -314,14 +315,43 @@ with st.container(border=True):
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 with st.container(border=True):
-    st.subheader("📑Filtered Expenses Table")   
-    st.dataframe(
-        filtered_expenses,
-        column_config=column_config,
+
+    st.subheader("📑 Filtered Expenses Table")
+
+    # Create a separate dataframe for selecting expenses
+    table_for_selection = filtered_expenses.copy()
+
+    # Add a checkbox column
+    table_for_selection.insert(0, "Select", False)
+
+    # Display the table with selectable checkboxes
+    edited_table = st.data_editor(
+        table_for_selection,
+        column_config={
+            **column_config,
+            "Select": st.column_config.CheckboxColumn(
+                "Select",
+                help="Select expenses you want to delete",
+                default=False
+            )
+        },
+        disabled=[
+            column for column in table_for_selection.columns
+            if column != "Select"
+        ],
         use_container_width=True,
-        hide_index=True
+        hide_index=True,
+        key="expense_selection_table"
     )
 
+    # Get the original indexes of selected expenses
+    selected_indexes = edited_table.index[
+        edited_table["Select"]
+    ].tolist()
+
+    st.caption(
+        f"{len(selected_indexes)} expenses selected"
+    )
 
 with st.container(border=True):
     c1, c2 = st.columns(2)
