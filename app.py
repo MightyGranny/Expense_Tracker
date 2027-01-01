@@ -220,9 +220,19 @@ column_config = {
 
 st.subheader("Expense Table")
 
-with st.container(border=True):
-    cl1, cl2, cl3, cl4 = st.columns(4)
+def reset_filters():
+    st.session_state.selected_category = []
+    st.session_state.min_amount = 0.0
+    st.session_state.max_amount = 0.0
+    st.session_state.start_date = datetime.date(2026, 1, 1)
+    st.session_state.end_date = datetime.date.today()
+    st.session_state.search_description = ""
 
+st.caption(f"Showing {len(expenses)} expenses out of {len(expenses)} total expenses.")
+
+with st.container(border=True):
+
+    cl1, cl2, cl3, cl4 = st.columns(4)
     
     # This code block is to filter using category.
     with cl1:
@@ -237,7 +247,7 @@ with st.container(border=True):
                     )
         display_expenses = display_expenses.fillna("—")
         categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
-        selected_category = st.multiselect("Choose category to filter", categories)
+        selected_category = st.multiselect("Choose category to filter", categories, key="selected_category")
         if selected_category:
             filtered_expenses = display_expenses[
                 display_expenses["category"].isin(selected_category)
@@ -280,6 +290,23 @@ with st.container(border=True):
         if filtered_expenses.empty:
             st.info("No expenses found. Try changing your filters.")
 
+    reset_cl, download_cl = st.columns(2)
+    
+    with reset_cl:
+        st.button(
+            "🔄 Reset Filters",
+            on_click=reset_filters,
+            use_container_width=True
+                )
+
+    with download_cl:
+        download_button = st.download_button(
+        label="📥 Download Filtered Expenses",
+        data=filtered_expenses.to_csv(index=False).encode("utf-8-sig"),
+        file_name="filtered_expenses.csv",
+        mime="text/csv",
+        use_container_width=True
+            )
 
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
