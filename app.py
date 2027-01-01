@@ -215,23 +215,72 @@ column_config = {
     "timestamp": st.column_config.Column("timestamp", width="medium"),
     "updated_at": st.column_config.Column("updated_at", width="medium")
 }
+
+
+
 st.subheader("Expense Table")
-display_expenses = pd.DataFrame(expenses)
-display_expenses = display_expenses.fillna("—")
-categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
-selected_category = st.multiselect("Choose category to filter", categories)
-if selected_category:
-    filtered_expenses = display_expenses[
-        display_expenses["category"].isin(selected_expense)
-    ]
-else:
-    filtered_expenses = display_expenses
 
-st.text_input("Enter description to search:", placeholder="This is case-sensitive")
-description_in_data = expenses["description"]
+with st.container(border=True):
+    cl1, cl2, cl3, cl4 = st.columns(4)
 
-# time=  expenses("timestamp")
-# timestamp = st.multiselect("Choose Time to filter", time)
+    
+    # This code block is to filter using category.
+    with cl1:
+        st.write("Filter by category:")
+        display_expenses = pd.DataFrame(expenses)
+
+
+        display_expenses["timestamp"] = pd.to_datetime(
+                display_expenses["timestamp"],
+                format="%Y-%m-%d, %H:%M:%S",
+                errors="coerce"
+                    )
+        display_expenses = display_expenses.fillna("—")
+        categories = ("Food", "Travel", "College", "Friends", "Self", "Personal", "फालतू")
+        selected_category = st.multiselect("Choose category to filter", categories)
+        if selected_category:
+            filtered_expenses = display_expenses[
+                display_expenses["category"].isin(selected_category)
+            ]
+        else:
+            filtered_expenses = display_expenses
+
+    # This block is to filter out expenses based on amount range
+    with cl2:
+        st.write("Filter by amount:")
+        min_amount = st.number_input("Minimum amount (₹):", min_value=0.0, step=1.0, format="%.2f", key="min_amount")
+        max_amount = st.number_input("Maximum amount (₹):", min_value=0.0, step=1.0, format="%.2f", key="max_amount")
+
+        if min_amount > 0:
+            filtered_expenses = filtered_expenses[filtered_expenses["amount"] >= min_amount]
+        if max_amount > 0:
+            filtered_expenses = filtered_expenses[filtered_expenses["amount"] <= max_amount]
+
+    # This block is to filter out expenses based on date range
+    with cl3:
+        st.write("Filter by date:")
+        start_date = st.date_input("Start Date", value=datetime.date(2026, 1, 1), key="start_date")
+        end_date = st.date_input("End Date", value=datetime.date.today(), key="end_date")
+
+        if start_date > end_date:
+            st.warning("Start date cannot be later than end date.")
+        else:
+            start_datetime = datetime.datetime.combine(start_date, datetime.time.min)
+            end_datetime = datetime.datetime.combine(end_date, datetime.time.max)
+
+            filtered_expenses = filtered_expenses[
+                (filtered_expenses["timestamp"] >= start_datetime) & (filtered_expenses["timestamp"] <= end_datetime)
+                    ]
+            
+
+    # This is description search block to filter using description
+    with cl4:
+        search_query = st.text_input("Enter description to search:", placeholder="Search description...", key="search_description")
+        filtered_expenses = filtered_expenses[filtered_expenses["description"].str.contains(search_query, case=False, na=False)]
+        if filtered_expenses.empty:
+            st.info("No expenses found. Try changing your filters.")
+
+
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
 st.dataframe(
