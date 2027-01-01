@@ -228,7 +228,6 @@ def reset_filters():
     st.session_state.end_date = datetime.date.today()
     st.session_state.search_description = ""
 
-st.caption(f"Showing {len(expenses)} expenses out of {len(expenses)} total expenses.")
 
 with st.container(border=True):
 
@@ -290,7 +289,7 @@ with st.container(border=True):
         if filtered_expenses.empty:
             st.info("No expenses found. Try changing your filters.")
 
-    reset_cl, download_cl = st.columns(2)
+    y, x, r, reset_cl, download_cl = st.columns(5)
     
     with reset_cl:
         st.button(
@@ -307,38 +306,65 @@ with st.container(border=True):
         mime="text/csv",
         use_container_width=True
             )
-
+    st.caption(f"Showing {len(filtered_expenses)} expenses out of {len(expenses)} total expenses.")
 
 # This user-defined function creates a dataframe to display the expenses in a tabular format.
-st.dataframe(
-    filtered_expenses,
-    column_config=column_config,
-    use_container_width=True,
-    hide_index=True
-)
+with st.container(border=True):
+    st.subheader("📑Filtered Expenses Table")   
+    st.dataframe(
+        filtered_expenses,
+        column_config=column_config,
+        use_container_width=True,
+        hide_index=True
+    )
 
-col1, col2, col3 = st.columns(3)
 
-with col1:
+with st.container(border=True):
+    c1, c2 = st.columns(2)
+    
+with c1:
     with st.container(border=True):
-        st.metric(
+        st.subheader("📈 Monthly Spending Trend")
+    with st.container(border=True):
+        monthly_total_expenses = filtered_expenses.groupby(filtered_expenses["timestamp"].dt.to_period("M"))["amount"].sum().reset_index()
+        monthly_total_expenses["timestamp"] = (monthly_total_expenses["timestamp"].astype(str))
+
+        st.line_chart(monthly_total_expenses, x="timestamp", y="amount", use_container_width=True)
+
+with c2:
+    with st.container(border=True):
+        st.subheader("📅 Daily Spending Trend")
+    with st.container(border=True):
+        daily_total_expenses = filtered_expenses.groupby(filtered_expenses["timestamp"].dt.to_period("D"))["amount"].sum().reset_index()
+        daily_total_expenses["timestamp"] = (daily_total_expenses["timestamp"].astype(str))
+
+        st.bar_chart(daily_total_expenses, x="timestamp", y="amount", use_container_width=True, width="content")
+
+
+with st.container(border=True):
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        with st.container(border=True):
+    
+            st.metric(
             label="💰 Total Expenditure",
             value=f"₹{total:,.2f}"
         )
 
-with col2:
-    with st.container(border=True):
-        st.metric(
-            label="📊 Total Transactions",
-            value=len(expenses)
-        )
+    with col2:
+        with st.container(border=True):
+            st.metric(
+                label="📊 Total Transactions",
+                value=len(expenses)
+            )
 
-with col3:
-    with st.container(border=True):
-        st.metric(
-            label="📈 Average Expense",
-            value=f"₹{average:,.2f}"
-        )
+    with col3:
+        with st.container(border=True):
+            st.metric(
+                label="📈 Average Expense",
+                value=f"₹{average:,.2f}"
+            )
 
 
 
