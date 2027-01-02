@@ -349,6 +349,81 @@ with st.container(border=True):
         edited_table["Select"]
     ].tolist()
 
+    del_col, info_col = st.columns([1, 3])
+
+    with del_col:
+        delete_selected = st.button(
+            "🗑️ Delete Selected",
+            type="primary",
+            disabled=len(selected_indexes) == 0,
+            use_container_width=True
+        )
+
+    with info_col:
+        st.caption("Select one or more expenses from the table above.")
+
+    if delete_selected:
+        st.session_state.selected_to_delete = selected_indexes.copy()
+        st.session_state.confirm_delete_selected = True
+
+    if st.session_state.get("confirm_delete_selected", False):
+
+        indexes_to_delete = st.session_state.selected_to_delete
+
+        st.warning(
+            f"You are about to delete {len(indexes_to_delete)} expenses. "
+            "This action cannot be undone."
+        )
+
+        confirm_col, cancel_col = st.columns(2)
+
+        with confirm_col:
+            if st.button("Confirm Delete", type="primary"):
+
+                for index in sorted(indexes_to_delete, reverse=True):
+                    expenses.pop(index)
+
+                save_expenses(expenses)
+
+                st.session_state.confirm_delete_selected = False
+                st.session_state.selected_to_delete = []
+
+                st.session_state.notification = (
+                    f"{len(indexes_to_delete)} expense(s) deleted successfully!"
+                )
+
+                st.rerun()
+
+        with cancel_col:
+            if st.button("Cancel", key="cancel_bulk_delete"):
+                st.session_state.confirm_delete_selected = False
+                st.session_state.selected_to_delete = []
+                st.rerun()
+
+    st.caption(f"{len(selected_indexes)} expenses selected")
+
+    confirm_col, cancel_col = st.columns(2)
+
+    with confirm_col:
+        if st.button("Confirm Delete", type="primary", key="confirm_bulk_delete"):
+            expenses = [
+                expense
+                for i, expense in enumerate(expenses)
+                if i not in selected_indexes
+            ]
+
+            save_expenses(expenses)
+
+            st.session_state.confirm_delete_selected = False
+            st.session_state.notification = "Selected expenses deleted successfully!"
+
+            st.rerun()
+
+    with cancel_col:
+        if st.button("Cancel", key="cancel_bulk_delete"):
+            st.session_state.confirm_delete_selected = False
+            st.rerun()
+
     st.caption(
         f"{len(selected_indexes)} expenses selected"
     )
